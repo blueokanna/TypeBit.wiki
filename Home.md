@@ -1,51 +1,18 @@
-# TypeBit Wiki
+# TypeBit documentation
 
-Welcome. This wiki is the operator's manual for the TypeBit download-engine
-core. The README tells you *what* it is; this tells you *how to drive it*.
+[简体中文](https://github.com/blueokanna/TypeBit/wiki/Home-zh-CN) · [README](https://github.com/blueokanna/TypeBit/blob/main/README.md) · [PolyForm Perimeter License 1.0.0](https://github.com/blueokanna/TypeBit/blob/main/LICENSE)
 
-## Pages
+Applications drive `Engine<H>` by calling `tick` and draining `take_events`. `Host` supplies BitTorrent I/O, storage, time and entropy. Desktop and server applications can use `StdHost`. Embedded targets can implement `Host` with `no_std + alloc`.
 
-- **[Getting Started](Getting-Started)** — add the crate, parse links, run a
-  full engine lifecycle (real, compilable code)
-- **[Engine API](Engine-API)** — every `Engine` method and `EngineEvent`,
-  one table
-- **[Implementing a Host](Implementing-a-Host)** — the one interface you
-  must write
-- **[Supported Formats](Supported-Formats)** — every link format and its
-  caveats
-- **[Architecture](Architecture)** — module map, layering, the tick pipeline
-- **[FFI Binding](FFI-Binding)** — the C ABI for Kotlin / Swift / C# / Go
-- **[Publishing](Publishing)** — release to crates.io
-- **[中文首页](Home-zh-CN)** — 中文入口
+| Guide | Topics |
+|---|---|
+| [Getting started](https://github.com/blueokanna/TypeBit/wiki/Getting-Started) | Bind a listener, load a source, select files and resume a transfer |
+| [Transfer formats](https://github.com/blueokanna/TypeBit/wiki/Supported-Formats) | TypeBit links, magnets, `.torrent`, direct downloads, Kubo and interoperability tests |
+| [Engine API](https://github.com/blueokanna/TypeBit/wiki/Engine-API) | Session control, provider discovery, storage errors, statistics and events |
+| [Architecture](https://github.com/blueokanna/TypeBit/wiki/Architecture) | Event loop, scheduling, verification and caching |
+| [Implementing a host](https://github.com/blueokanna/TypeBit/wiki/Implementing-a-Host) | Network, DNS, HTTP and file I/O contracts |
+| [C ABI](https://github.com/blueokanna/TypeBit/wiki/FFI-Binding) | Header, callback ownership, return values and binary event format |
+| [Performance](https://github.com/blueokanna/TypeBit/blob/main/docs/performance.md) | Measured results, raw samples and reproduction commands |
+| [Publishing](https://github.com/blueokanna/TypeBit/wiki/Publishing) | Package verification, documentation and release procedure |
 
-## The 30-second let you know TypeBit model
-
-```
-your app (UI, Kotlin/Swift/...)
-        │  calls
-        ▼
-┌─────────────────────────────────────────────┐
-│  typebit::Engine  (session + DHT + cache)   │
-│  └─ typebit::session::TorrentSession        │
-│  └─ typebit::dht::Dht                       │
-│  └─ typebit::disk_cache::DiskCache          │
-└─────────────────────────────────────────────┘
-        │  calls (every tick, on your thread)
-        ▼
-typebit::Host  ◄── YOU IMPLEMENT THIS
-   (sockets, files, clock, RNG)
-```
-
-The engine never touches the OS. It asks `Host` for everything: connect a
-socket, read a file, give me the time, fill this buffer with entropy. Your
-job is a boring, well-tested implementation of `Host`. Everything clever
-(piece picking, DHT, receipts, disk cache) lives in the engine.
-
-Run `cargo run --example minimal_host` for a complete working `Host`
-implementation (in-memory) driving a real engine.
-
-## License reminder
-
-TypeBit is licensed under the PolyForm Perimeter License 1.0.0
-(<https://polyformproject.org/licenses/perimeter/1.0.0>). The full license
-text — including its noncompete clause — is in `LICENSE`.
+For provider discovery over libp2p, see [distributed discovery](https://github.com/blueokanna/TypeBit/blob/main/README.md#distributed-discovery). The application supplies the bootstrap peers and a running Tokio runtime. A `typebit://` link can also use ordinary BitTorrent discovery or an explicit peer.
